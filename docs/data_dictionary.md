@@ -1,18 +1,16 @@
 # Data dictionary: orders_raw.csv
 
-One row per raw column (10 rows). Meanings are from the brief. For the five columns with a planted defect (cluster, category, delivery_min, distance_km, order_id) the risk must name the defect and its count from outputs/part_a_results.txt. For every other column, state one concrete risk of using it in this analysis.
-
-Hints for the counts: cluster uses distinct_cluster_spellings_before; category uses distinct_category_spellings_before; delivery_min uses blank_delivery_min and impossible_delivery; distance_km uses impossible_distance; order_id uses duplicate_rows.
+One row per raw column (10 rows). Counts come from outputs/part_a_results.txt; the clean table has 8734 rows.
 
 | Table | Column | Meaning | Unit or allowed values | Owning team | Data-quality risk |
 |---|---|---|---|---|---|
-| orders_raw.csv | order_id | Order number | TODO | TODO | TODO |
-| orders_raw.csv | store_id | Dark store that served the order | TODO | TODO | TODO |
-| orders_raw.csv | cluster | Dark-store cluster (spelled inconsistently) | TODO | TODO | TODO |
-| orders_raw.csv | city | Mumbai or Bengaluru | TODO | TODO | TODO |
-| orders_raw.csv | category | Product category of the order (spelled inconsistently) | TODO | TODO | TODO |
-| orders_raw.csv | order_ts | Order timestamp, text YYYY-MM-DD HH:MM:SS | TODO | TODO | TODO |
-| orders_raw.csv | items | Number of items in the order | TODO | TODO | TODO |
-| orders_raw.csv | distance_km | Distance from the dark store to the customer, in km | TODO | TODO | TODO |
-| orders_raw.csv | riders_per_open_order | Riders online per open order when the order was placed | TODO | TODO | TODO |
-| orders_raw.csv | delivery_min | Minutes from order to delivery (some blank, some impossible) | TODO | TODO | TODO |
+| orders_raw.csv | order_id | Order number | Integer, one per order | Order Platform Engineering | Planted defect: 60 exact duplicate rows (duplicate_rows = 60), so the same order_id appeared twice; after dropping them (9060 raw rows to 9000) every order_id is unique. |
+| orders_raw.csv | store_id | Dark store that served the order | Integer store code | Dark Store Operations | It is an identifier, not a quantity: adding or averaging it is meaningless (it is summed only as a fingerprint check), so it must never be used as a numeric predictor. |
+| orders_raw.csv | cluster | Dark-store cluster (spelled inconsistently) | 17 raw spellings (distinct_cluster_spellings_before = 17); 6 after cleaning: Andheri, Powai, Thane, Koramangala, Whitefield, HSR Layout | Network Planning | Planted defect: 17 spellings for 6 clusters (for example case differences and a trailing space), which would split one cluster into several groups if not standardised. |
+| orders_raw.csv | city | Mumbai or Bengaluru | Mumbai or Bengaluru (4349 and 4385 clean rows) | Network Planning | Each cluster sits in exactly one city, so city is fully determined by cluster: using both in one model repeats the same information. |
+| orders_raw.csv | category | Product category of the order (spelled inconsistently) | 10 raw spellings (distinct_category_spellings_before = 10); 5 after cleaning | Category Manager | Planted defect: 10 spellings for 5 categories (for example "and" written as "&" and mixed upper and lower case), which would split one category into several groups if not standardised. |
+| orders_raw.csv | order_ts | Order timestamp, text YYYY-MM-DD HH:MM:SS | Text, 28 distinct dates after cleaning | Order Platform Engineering | It is text, not a date: the hour has to be sliced from the string, and 28 days is too short to see weekday or month patterns. |
+| orders_raw.csv | items | Number of items in the order | Whole number of items | Order Platform Engineering | No cleaning rule is applied to items, so a wrong value would pass straight into the regression in Part C without being noticed. |
+| orders_raw.csv | distance_km | Distance from the dark store to the customer, in km | Kilometres, valid values 10 or less | Logistics and Routing Team | Planted defect: 42 values above 10 km (impossible_distance = 42) are replaced by the median of the valid values, 1.8000 km. |
+| orders_raw.csv | riders_per_open_order | Riders online per open order when the order was placed | Ratio, riders per open order | Rider Fleet Manager | It rises and falls with the evening peak, so it carries much of the same information as evening_peak and can distort a regression that uses both. |
+| orders_raw.csv | delivery_min | Minutes from order to delivery (some blank, some impossible) | Minutes, valid values 90 or less | Order Tracking Data Lead | Planted defects: 266 blank values (blank_delivery_min = 266), which are dropped, and 23 values above 90 minutes (impossible_delivery = 23), replaced by the median of the valid values, 9.0000 minutes. |

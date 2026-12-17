@@ -36,12 +36,12 @@ python3 code/part_c.py
 
 One sentence per rule. Values used to replace anything (the two medians) were computed on the de-duplicated table before any replacement was made.
 
-1. **Exact duplicates are dropped (first copy kept):** TODO
-2. **Defects are counted after de-duplication and before replacement:** TODO
-3. **Cluster and category text is standardised:** TODO
-4. **Impossible delivery times and distances are replaced by the median of the valid values:** TODO
-5. **Blank delivery times are dropped, not filled:** TODO
-6. **Derived columns (time band, on-time flags, fruits and vegetables, evening peak):** TODO
+1. **Exact duplicates are dropped (first copy kept):** an order recorded twice would be counted twice in every rate and test, so the 60 exact duplicate rows were removed, leaving 9000 rows with a unique order_id.
+2. **Defects are counted after de-duplication and before replacement:** counting at this point describes the extract as it was received (266 blank delivery times, 23 delivery times above 90 minutes, 42 distances above 10 km) without the duplicates inflating the counts or the fixes hiding them.
+3. **Cluster and category text is standardised:** the 17 raw cluster spellings and 10 raw category spellings describe only 6 clusters and 5 categories, and leaving them would split one group's orders across several rows, so every spelling is mapped to one name.
+4. **Impossible delivery times and distances are replaced by the median of the valid values:** a delivery time above 90 minutes or a distance above 10 km cannot be real, and the median (9.0000 minutes and 1.8000 km) is not pulled by extreme values; both medians were computed on the de-duplicated table before anything was replaced.
+5. **Blank delivery times are dropped, not filled:** a blank means the outcome being measured is unknown, so filling it with a typical value would invent on-time results; the 266 rows are dropped, leaving 8734 clean rows.
+6. **Derived columns (time band, on-time flags, fruits and vegetables, evening peak):** they turn the raw timestamp, delivery time and category into the groups and 0/1 flags that Parts B and C analyse; on_time uses 10 minutes or less (the promise), on_time_strict uses under 10, and every order falls in one of the four time bands.
 
 ## Repository layout
 
