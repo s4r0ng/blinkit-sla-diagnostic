@@ -1,0 +1,20 @@
+# generated data: anyone can regenerate it with generate_data.py
+data/
+
+# python
+__pycache__/
+*.pyc
+
+# notebooks, images and documents are never part of this submission
+.ipynb_checkpoints/
+*.ipynb
+*.png
+*.jpg
+*.jpeg
+*.pdf
+*.pptx
+
+.DS_Store
+
+# zip files uploaded to Colab must never be committed
+*.zip
