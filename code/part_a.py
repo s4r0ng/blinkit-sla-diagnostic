@@ -45,49 +45,79 @@ def write_fingerprint(path="outputs/fingerprint.txt"):
 
 
 def standardise_cluster(x):
-    # TODO: strip spaces, lower-case, then look the result up in CLUSTER_LOOKUP.
-    raise NotImplementedError
+    return CLUSTER_LOOKUP[x.strip().lower()]
 
 
 def standardise_category(x):
-    # TODO: strip spaces, lower-case, replace the word "and" by "&", then .title().
-    # Think about which order of these steps gives exactly 5 categories.
-    raise NotImplementedError
+    return x.strip().lower().replace(" and ", " & ").title()
 
 
 def band_of(hour):
-    # TODO: Morning 6-10, Lunch 11-14, Afternoon 15-18, Evening 19-22.
-    raise NotImplementedError
+    if 6 <= hour <= 10:
+        return "Morning"
+    if 11 <= hour <= 14:
+        return "Lunch"
+    if 15 <= hour <= 18:
+        return "Afternoon"
+    if 19 <= hour <= 22:
+        return "Evening"
+    return None
 
 
 def clean_orders(path=RAW_PATH):
-    """Apply the pinned cleaning rules IN THE ORDER GIVEN. Return (clean_df, results_dict).
-
-    results_dict must hold every key in common.A_KEYS.
-    """
+    """Apply the pinned cleaning rules IN THE ORDER GIVEN. Return (clean_df, results_dict)."""
     results = {}
 
-    # 1. Duplicates: read raw, count rows, drop_exact_duplicates (keeps first), count removed.
-    #    duplicate_rows = raw_rows - rows_after_dedupe (rows REMOVED, not rows that have a twin).
+    # 1. Duplicates (keep first). duplicate_rows = rows REMOVED.
+    raw = load_csv(path)
+    df = drop_exact_duplicates(raw).copy()
+    results["raw_rows"] = len(raw)
+    results["rows_after_dedupe"] = len(df)
+    results["duplicate_rows"] = results["raw_rows"] - results["rows_after_dedupe"]
 
-    # 2. Count the defects on the DE-DUPLICATED table, BEFORE any replacement:
-    #    blank delivery_min, delivery_min > 90, distance_km > 10,
-    #    distinct spellings of cluster and category as they stand (count_distinct, no cleaning yet).
+    # 2. Defects counted on the de-duplicated table, before any replacement.
+    results["blank_delivery_min"] = int(df["delivery_min"].isna().sum())
+    results["impossible_delivery"] = int((df["delivery_min"] > 90).sum())
+    results["impossible_distance"] = int((df["distance_km"] > 10).sum())
+    results["distinct_cluster_spellings_before"] = count_distinct(df["cluster"])
+    results["distinct_category_spellings_before"] = count_distinct(df["category"])
 
-    # 3. Standardise text with .map(function): cluster, then category.
-    #    After this there must be exactly 6 clusters and 5 categories. Use that as your self-check.
+    # 3. Standardise text.
+    df["cluster"] = df["cluster"].map(standardise_cluster)
+    df["category"] = df["category"].map(standardise_category)
+    results["distinct_cluster_after"] = count_distinct(df["cluster"])
+    results["distinct_category_after"] = count_distinct(df["category"])
 
-    # 4. Impossible values -> median of the VALID values of that column.
-    #    Valid: delivery_min <= 90, distance_km <= 10. Blank cells stay blank here.
-    #    Compute both medians on the de-duplicated table BEFORE replacing anything.
+    # 4. Impossible values -> median of the valid values (both medians computed first).
+    results["median_valid_delivery"] = float(df.loc[df["delivery_min"] <= 90, "delivery_min"].median())
+    results["median_valid_distance"] = float(df.loc[df["distance_km"] <= 10, "distance_km"].median())
+    df.loc[df["delivery_min"] > 90, "delivery_min"] = results["median_valid_delivery"]
+    df.loc[df["distance_km"] > 10, "distance_km"] = results["median_valid_distance"]
 
-    # 5. Drop rows with a blank delivery_min (dropna). rows_clean = rows after this step.
+    # 5. Drop rows with a blank delivery_min.
+    df = df.dropna()
+    results["rows_clean"] = len(df)
 
-    # 6. Derived columns: order_date (to_datetime + dt.normalize), order_hour (int from the TEXT
-    #    of order_ts), band, on_time (<= 10), on_time_strict (< 10), fruits_veg, evening_peak.
+    # 6. Derived columns.
+    df["order_date"] = pd.to_datetime(df["order_ts"]).dt.normalize()
+    df["order_hour"] = df["order_ts"].map(lambda ts: int(ts[11:13]))
+    df["band"] = df["order_hour"].map(band_of)
+    df["on_time"] = (df["delivery_min"] <= 10).astype(int)
+    df["on_time_strict"] = (df["delivery_min"] < 10).astype(int)
+    df["fruits_veg"] = (df["category"] == "Fruits & Vegetables").astype(int)
+    df["evening_peak"] = (df["band"] == "Evening").astype(int)
 
-    # Finally fill the remaining keys (counts as int, rates as float) and return.
-    raise NotImplementedError("Part A cleaning is not written yet")
+    results["distinct_order_dates"] = count_distinct(df["order_date"])
+    results["orders_mumbai"] = int((df["city"] == "Mumbai").sum())
+    results["orders_bengaluru"] = int((df["city"] == "Bengaluru").sum())
+    results["on_time_pct"] = float(df["on_time"].mean() * 100)
+    results["on_time_pct_strict"] = float(df["on_time_strict"].mean() * 100)
+    results["mean_delivery_min"] = float(df["delivery_min"].mean())
+    results["median_delivery_min"] = float(df["delivery_min"].median())
+    results["fruits_veg_orders"] = int(df["fruits_veg"].sum())
+    results["evening_peak_orders"] = int(df["evening_peak"].sum())
+
+    return df, results
 
 
 if __name__ == "__main__":
