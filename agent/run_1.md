@@ -88,7 +88,7 @@ Each fact the assistant must treat as true, with its value copied from the commi
 
 ## Assistant reply to the first message (verbatim)
 
-Ready.
+Ready
 
 ## Exact second message I sent
 

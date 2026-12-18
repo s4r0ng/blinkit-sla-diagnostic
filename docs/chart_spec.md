@@ -43,7 +43,7 @@ Three charts that would carry the decision. Nothing is drawn or submitted as a p
 
 - Question it answers: how many minutes over the four weeks would each candidate fix save, by the final model?
 - Chart type and rule: vertical bar chart. Rule: comparison of one value across three options.
-- X axis (with units): fix (no unit), in the order recommended in docs/part_c_findings.md: evening_peak_capacity, fruits_veg_picking, shorter_radius_0_5km.
+- X axis (with units): fix (no unit), sorted by estimated minutes saved, largest first, as in the table below; a label above each bar gives its recommended priority from docs/part_c_findings.md (1 evening_peak_capacity, 2 fruits_veg_picking, 3 shorter_radius_0_5km).
 - Y axis (with units): estimated minutes saved over the four weeks, from 0.
 - Baseline zero, and why: yes. The bars compare totals, so a cut axis would make the smallest fix look far smaller than it is (a lie factor above 1).
 - Colour use: saturation for ordered magnitude: one orange hue, darker for more minutes saved. A label on each bar says "estimated", and a note under the chart says the order differs from the minutes ranking by judgement.
