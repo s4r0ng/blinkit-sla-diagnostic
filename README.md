@@ -63,16 +63,12 @@ agent/                agent_spec.md, grounding_pack.md, baseline_run.md, run_1.m
 
 ## AI assistance
 
-I used an AI assistant (Claude), which the brief allows for code.
+I used Claude as a pair programmer for the code, which the brief allows, and I stayed accountable for every result.
 
-What the assistant helped with:
-- It drafted the project scaffold and the two support files in code/: common.py (the key order and the two file writers) and check_outputs.py (my own self-checker, which is not graded).
-- It drafted the code in code/part_a.py, code/part_b.py and code/part_c.py with me, one pinned rule at a time. I ran each step first as a notebook cell, compared the result with the brief and my own exploration of the raw file (for example 60 duplicate rows, 266 blank delivery times, 6 clusters and 5 categories), and only then moved it into the script.
-- It helped draft the written files in docs/ and agent/ from my committed outputs. I checked every number in them against outputs/ with the checker.
+- **Setup and workflow:** I created this GitHub repository and set up the workflow I used throughout: Google Colab as the workspace, with a commit to this repository after each finished step so the work was always saved on GitHub. I added the provided generate_data.py and helpers.py, generated the data and matched the fingerprint before starting the analysis.
+- **How I worked:** I started by exploring the raw file (duplicates, blank and impossible delivery times, the 17 cluster and 10 category spellings), then built the cleaning one pinned rule at a time. For each rule, Claude helped me write the code; I ran it as a notebook cell, checked the result against the brief and my exploration, and only then moved it into code/part_a.py. Parts B and C were built the same way, step by step, each checked and committed before the next began.
+- **Code Claude helped draft:** the functions in code/part_a.py, code/part_b.py and code/part_c.py, and two support files: code/common.py (key order and file writers) and code/check_outputs.py, a self-checker I ran before every commit (not graded).
+- **Written files:** Claude helped me turn my committed outputs into the files in docs/ and agent/. I reviewed the judgement calls in them and can defend each one: evening rider capacity ahead of the larger radius estimate, the A/B test design and the Andheri caveat.
+- **Part D runs:** I ran both chats myself in a free ChatGPT account (agent/baseline_run.md, agent/run_1.md); agent/verification_log.md checks the guided reply claim by claim against outputs/.
 
-What I did myself:
-- I ran every script and every check.
-- I ran both assistant chats myself in a free ChatGPT account (agent/baseline_run.md, agent/run_1.md). These are separate from the coding assistant.
-- I reviewed every recommendation and judgement call before committing it.
-
-The provided generate_data.py and helpers.py are committed unchanged. Every number in this repository comes from code I ran, and I can explain every line I submit.
+generate_data.py and helpers.py are committed unchanged. Every number in this repository comes from code I ran, and I can explain every line I submit.
