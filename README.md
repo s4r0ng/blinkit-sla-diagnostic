@@ -6,7 +6,10 @@ The data is **synthetic**: every row is produced by `generate_data.py`. No real 
 
 ## 60-second summary
 
-TODO: write this last, in four or five lines, using only numbers that appear in outputs/. Say: the decision, the three bottleneck patterns, the three fixes in priority order with minutes saved, and the one caveat that could change the recommendation.
+- **Decision:** which three fixes operations should make first. The 10-minute promise holds for 77.9025% of 8734 clean orders over 28 days.
+- **Where it breaks:** Andheri | Evening (8.2627% on time), Koramangala | Evening (30.5785%) and Whitefield | Lunch (51.4986%). Orders in these three cells average 12.0907 minutes against 8.1374 elsewhere (one-tailed Welch test, p below 0.05).
+- **Fixes, in recommended order:** evening rider capacity (an estimated 7017.7456 minutes saved over four weeks), fruits and vegetables picking (2960.5123), and a 0.5 km cut in average delivery distance (9028.5037, the largest estimate, placed third by judgement because it needs network changes).
+- **Caveat:** Andheri runs 0.9345 minutes slower than the model explains (cause unknown), so these fixes may not repair it. The evening fix should be proven with an A/B test before it is rolled out.
 
 ## Fingerprint
 
@@ -60,4 +63,16 @@ agent/                agent_spec.md, grounding_pack.md, baseline_run.md, run_1.m
 
 ## AI assistance
 
-TODO: state plainly which parts of the code an AI assistant helped with (for example drafting or debugging a function in code/part_b.py) and which parts you wrote yourself. State that every number comes from code you ran and that you can explain every line. The assistant runs and checks for Part D are in agent/.
+I used an AI assistant (Claude), which the brief allows for code.
+
+What the assistant helped with:
+- It drafted the project scaffold and the two support files in code/: common.py (the key order and the two file writers) and check_outputs.py (my own self-checker, which is not graded).
+- It drafted the code in code/part_a.py, code/part_b.py and code/part_c.py with me, one pinned rule at a time. I ran each step first as a notebook cell, compared the result with the brief and my own exploration of the raw file (for example 60 duplicate rows, 266 blank delivery times, 6 clusters and 5 categories), and only then moved it into the script.
+- It helped draft the written files in docs/ and agent/ from my committed outputs. I checked every number in them against outputs/ with the checker.
+
+What I did myself:
+- I ran every script and every check.
+- I ran both assistant chats myself in a free ChatGPT account (agent/baseline_run.md, agent/run_1.md). These are separate from the coding assistant.
+- I reviewed every recommendation and judgement call before committing it.
+
+The provided generate_data.py and helpers.py are committed unchanged. Every number in this repository comes from code I ran, and I can explain every line I submit.
